@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campus Lost & Found</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #222;
+        }
+
+        /* NAVBAR */
+
+        nav {
+            background: #111827;
+            color: white;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        nav a:hover {
+            color: #60a5fa;
+        }
+
+        /* HERO */
+
+        .hero {
+            text-align: center;
+            padding: 70px 20px;
+            background: white;
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #666;
+            font-size: 18px;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .buttons {
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 25px;
+            margin: 8px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .lost-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .found-btn {
+            background: #198754;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        /* SEARCH AREA */
+
+        .search-section {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto 0;
+        }
+
+        .search-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .search-box h2 {
+            margin-top: 0;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-form input,
+        .search-form select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .search-button:hover {
+            background: #1d4ed8;
+        }
+
+        .clear-button {
+            padding: 12px 18px;
+            border-radius: 6px;
+            background: #6b7280;
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .clear-button:hover {
+            background: #4b5563;
+        }
+
+        /* REPORTS */
+
+        .reports {
+            width: 90%;
+            max-width: 1100px;
+            margin: 50px auto;
+        }
+
+        .reports h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .items-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .item-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .item-card h3 {
+            margin-top: 0;
+        }
+
+        .type {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .lost {
+            background: #dc3545;
+        }
+
+        .found {
+            background: #198754;
+        }
+
+        .item-card p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .details-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 16px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .details-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            background: #111827;
+            color: white;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 800px) {
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 8px;
+            }
+
+            .hero h1 {
+                font-size: 35px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- NAVIGATION -->
+
+<nav>
+
+    <div class="logo">
+        Campus Lost & Found
+    </div>
+
+    <div>
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/report-lost">
+            Report Lost
+        </a>
+
+        <a href="/report-found">
+            Report Found
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <h1>
+        Campus Lost & Found
+    </h1>
+
+    <p>
+        Lost something on campus? Or found something that belongs to someone else?
+        Report it here and help reunite items with their owners.
+    </p>
+
+    <div class="buttons">
+
+        <a
+            href="/report-lost"
+            class="btn lost-btn"
+        >
+            Report Lost Item
+        </a>
+
+        <a
+            href="/report-found"
+            class="btn found-btn"
+        >
+            Report Found Item
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- SEARCH AND FILTER -->
+
+<section class="search-section">
+
+    <div class="search-box">
+
+        <h2>
+            Search Reports
+        </h2>
+
+        <form
+            class="search-form"
+            action="/"
+            method="GET"
+        >
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search item name or description..."
+                value="{{ search }}"
+            >
+
+
+            <select name="category">
+
+                <option value="">
+                    All Categories
+                </option>
+
+                <option value="Electronics"
+                    {% if category == "Electronics" %}selected{% endif %}>
+                    Electronics
+                </option>
+
+                <option value="Wallet/Money"
+                    {% if category == "Wallet/Money" %}selected{% endif %}>
+                    Wallet / Money
+                </option>
+
+                <option value="Documents"
+                    {% if category == "Documents" %}selected{% endif %}>
+                    Documents
+                </option>
+
+                <option value="Clothing"
+                    {% if category == "Clothing" %}selected{% endif %}>
+                    Clothing
+                </option>
+
+                <option value="Accessories"
+                    {% if category == "Accessories" %}selected{% endif %}>
+                    Accessories
+                </option>
+
+                <option value="Bags"
+                    {% if category == "Bags" %}selected{% endif %}>
+                    Bags
+                </option>
+
+                <option value="Keys"
+                    {% if category == "Keys" %}selected{% endif %}>
+                    Keys
+                </option>
+
+                <option value="Other"
+                    {% if category == "Other" %}selected{% endif %}>
+                    Other
+                </option>
+
+            </select>
+
+
+            <select name="item_type">
+
+                <option value="">
+                    Lost & Found
+                </option>
+
+                <option value="Lost"
+                    {% if item_type == "Lost" %}selected{% endif %}>
+                    Lost
+                </option>
+
+                <option value="Found"
+                    {% if item_type == "Found" %}selected{% endif %}>
+                    Found
+                </option>
+
+            </select>
+
+
+            <button
+                type="submit"
+                class="search-button"
+            >
+                Search
+            </button>
+
+
+            <a
+                href="/"
+                class="clear-button"
+            >
+                Clear
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- REPORTS -->
+
+<section class="reports">
+
+    <h2>
+        Recent Reports
+    </h2>
+
+
+    {% if items %}
+
+        <div class="items-container">
+
+            {% for item in items %}
+
+                <div class="item-card">
+
+                    {% if item["item_type"] == "Lost" %}
+
+                        <span class="type lost">
+                            LOST
+                        </span>
+
+                    {% else %}
+
+                        <span class="type found">
+                            FOUND
+                        </span>
+
+                    {% endif %}
+
+
+                    <h3>
+                        {{ item["item_name"] }}
+                    </h3>
+
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ item["category"] }}
+                    </p>
+
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ item["location"] }}
+                    </p>
+
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ item["date"] }}
+                    </p>
+
+
+                    <p>
+                        <strong>Description:</strong>
+                        {{ item["description"] }}
+                    </p>
+
+
+                    <a
+                        href="/item/{{ item['id'] }}"
+                        class="details-btn"
+                    >
+                        View Details
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            <p>
+                No reports match your search.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    Campus Lost & Found
+
+</footer>
+
+
+</body>
+
+</html>

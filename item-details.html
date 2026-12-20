@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ item["item_name"] }} - Item Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #222;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .lost {
+            background: #ffe0e0;
+            color: #b00020;
+        }
+
+        .found {
+            background: #ddf7e3;
+            color: #08752c;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #e8eefc;
+            color: #3157a6;
+            font-weight: bold;
+        }
+
+        .item-image {
+            display: block;
+            width: 100%;
+            max-width: 450px;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .detail {
+            margin: 12px 0;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        select {
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 9px 16px;
+            margin-left: 6px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .match-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .score {
+            font-size: 23px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .high {
+            color: #16803c;
+        }
+
+        .medium {
+            color: #c47a00;
+        }
+
+        .possible {
+            color: #777;
+        }
+
+        .progress-background {
+            width: 100%;
+            height: 10px;
+            background: #e5e5e5;
+            border-radius: 10px;
+            margin: 5px 0 15px;
+        }
+
+        .progress {
+            height: 10px;
+            width: 0;
+            background: #4a90e2;
+            border-radius: 10px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .no-match {
+            color: #666;
+        }
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- ================================================= -->
+    <!-- MAIN ITEM -->
+    <!-- ================================================= -->
+
+    <div class="card">
+
+        {% if item["item_type"] == "Lost" %}
+
+            <span class="badge lost">
+                LOST
+            </span>
+
+        {% else %}
+
+            <span class="badge found">
+                FOUND
+            </span>
+
+        {% endif %}
+
+
+        <h1>
+            {{ item["item_name"] }}
+        </h1>
+
+
+        {% if item["image_path"] %}
+
+            <img
+                class="item-image"
+                src="{{ url_for('uploaded_file', filename=item['image_path']) }}"
+                alt="Item image"
+            >
+
+        {% endif %}
+
+
+        <div class="detail">
+            <span class="label">
+                Category:
+            </span>
+
+            {{ item["category"] }}
+        </div>
+
+
+        <div class="detail">
+            <span class="label">
+                Location:
+            </span>
+
+            {{ item["location"] }}
+        </div>
+
+
+        <div class="detail">
+            <span class="label">
+                Date:
+            </span>
+
+            {{ item["date"] }}
+        </div>
+
+
+        <div class="detail">
+            <span class="label">
+                Description:
+            </span>
+
+            {{ item["description"] }}
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- STATUS -->
+        <!-- ================================================= -->
+
+        <h3>
+            Report Status
+        </h3>
+
+
+        <p>
+
+            <span class="label">
+                Current Status:
+            </span>
+
+            <span class="status">
+                {{ item["status"] or "Submitted" }}
+            </span>
+
+        </p>
+
+
+        <form
+            action="{{ url_for('update_status', item_id=item['id']) }}"
+            method="POST"
+        >
+
+            <select name="status">
+
+                <option
+                    value="Submitted"
+                    {% if item["status"] == "Submitted" or not item["status"] %}
+                    selected
+                    {% endif %}
+                >
+                    Submitted
+                </option>
+
+
+                <option
+                    value="Claimed"
+                    {% if item["status"] == "Claimed" %}
+                    selected
+                    {% endif %}
+                >
+                    Claimed
+                </option>
+
+
+                <option
+                    value="Resolved"
+                    {% if item["status"] == "Resolved" %}
+                    selected
+                    {% endif %}
+                >
+                    Resolved
+                </option>
+
+            </select>
+
+
+            <button type="submit">
+                Update Status
+            </button>
+
+        </form>
+
+
+        <!-- ================================================= -->
+        <!-- CONTACT -->
+        <!-- ================================================= -->
+
+        <h3>
+            Contact Information
+        </h3>
+
+
+        <div class="detail">
+            <span class="label">
+                Name:
+            </span>
+
+            {{ item["name"] }}
+        </div>
+
+
+        <div class="detail">
+            <span class="label">
+                Email:
+            </span>
+
+            {{ item["email"] }}
+        </div>
+
+
+        <div class="detail">
+            <span class="label">
+                Phone:
+            </span>
+
+            {{ item["phone"] }}
+        </div>
+
+
+        <a
+            class="back"
+            href="/"
+        >
+            ← Back to Home
+        </a>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- AI MATCHES -->
+    <!-- ================================================= -->
+
+    {% if item["item_type"] == "Lost" %}
+
+        <div class="card">
+
+            <h2>
+                Possible Found Matches
+            </h2>
+
+
+            {% if matches %}
+
+
+                {% for match in matches %}
+
+                    <div class="match-card">
+
+
+                        <h3>
+                            {{ match["item"]["item_name"] }}
+                        </h3>
+
+
+                        {% if match["item"]["image_path"] %}
+
+                            <img
+                                class="item-image"
+                                src="{{ url_for('uploaded_file', filename=match['item']['image_path']) }}"
+                                alt="Found item image"
+                            >
+
+                        {% endif %}
+
+
+                        <!-- ================================================= -->
+                        <!-- MATCH SCORE -->
+                        <!-- ================================================= -->
+
+                        <div class="score">
+
+                            Match Score:
+                            {{ match["score"] }}%
+
+
+                            {% if match["details"]["confidence"] == "High" %}
+
+                                <span class="high">
+                                    — High
+                                </span>
+
+
+                            {% elif match["details"]["confidence"] == "Medium" %}
+
+                                <span class="medium">
+                                    — Medium
+                                </span>
+
+
+                            {% else %}
+
+                                <span class="possible">
+                                    — Possible
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <p>
+                            The score combines item information
+                            and AI image similarity.
+                        </p>
+
+
+                        <!-- ================================================= -->
+                        <!-- MATCHING DETAILS -->
+                        <!-- ================================================= -->
+
+                        <h3>
+                            Matching Details
+                        </h3>
+
+
+                        <!-- ITEM NAME -->
+
+                        <div class="detail">
+
+                            <span class="label">
+                                Item Name:
+                            </span>
+
+                            {{ match["details"]["name_score"] }}%
+
+                        </div>
+
+
+                        <div class="progress-background">
+
+                            <div
+                                class="progress"
+                                data-width="{{ match['details']['name_score'] }}"
+                            ></div>
+
+                        </div>
+
+
+                        <!-- DESCRIPTION -->
+
+                        <div class="detail">
+
+                            <span class="label">
+                                Description:
+                            </span>
+
+                            {{ match["details"]["description_score"] }}%
+
+                        </div>
+
+
+                        <div class="progress-background">
+
+                            <div
+                                class="progress"
+                                data-width="{{ match['details']['description_score'] }}"
+                            ></div>
+
+                        </div>
+
+
+                        <!-- CATEGORY -->
+
+                        <div class="detail">
+
+                            <span class="label">
+                                Category:
+                            </span>
+
+                            {{ match["details"]["category_result"] }}
+
+                        </div>
+
+
+                        <!-- LOCATION -->
+
+                        <div class="detail">
+
+                            <span class="label">
+                                Location:
+                            </span>
+
+                            {{ match["details"]["location_result"] }}
+
+                            ({{ match["details"]["location_score"] }}%)
+
+                        </div>
+
+
+                        <!-- DATE -->
+
+                        <div class="detail">
+
+                            <span class="label">
+                                Date:
+                            </span>
+
+                            {{ match["details"]["date_result"] }}
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- AI IMAGE SIMILARITY -->
+                        <!-- ================================================= -->
+
+                        {% if match["details"]["image_score"] is not none %}
+
+
+                            <div class="detail">
+
+                                <span class="label">
+                                    AI Image Similarity:
+                                </span>
+
+                                {{ match["details"]["image_score"] }}%
+
+                            </div>
+
+
+                            <div class="progress-background">
+
+                                <div
+                                    class="progress"
+                                    data-width="{{ match['details']['image_score'] }}"
+                                ></div>
+
+                            </div>
+
+
+                        {% else %}
+
+
+                            <div class="detail">
+
+                                <span class="label">
+                                    AI Image Similarity:
+                                </span>
+
+                                No image comparison available
+
+                            </div>
+
+
+                        {% endif %}
+
+
+                        <!-- ================================================= -->
+                        <!-- FOUND ITEM INFORMATION -->
+                        <!-- ================================================= -->
+
+                        <div class="detail">
+
+                            <span class="label">
+                                Found Location:
+                            </span>
+
+                            {{ match["item"]["location"] }}
+
+                        </div>
+
+
+                        <div class="detail">
+
+                            <span class="label">
+                                Found Date:
+                            </span>
+
+                            {{ match["item"]["date"] }}
+
+                        </div>
+
+
+                        <a
+                            class="back"
+                            href="{{ url_for('item_details', item_id=match['item']['id']) }}"
+                        >
+                            View Found Item Details →
+                        </a>
+
+
+                    </div>
+
+                {% endfor %}
+
+
+            {% else %}
+
+                <p class="no-match">
+                    No possible matches found yet.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- PROGRESS BAR SCRIPT -->
+<!-- ================================================= -->
+
+<script>
+
+    document.querySelectorAll(".progress").forEach(function(bar) {
+
+        const width = Number(
+            bar.dataset.width
+        );
+
+        if (Number.isFinite(width)) {
+
+            const safeWidth = Math.max(
+                0,
+                Math.min(
+                    100,
+                    width
+                )
+            );
+
+            bar.style.width = safeWidth + "%";
+        }
+
+    });
+
+</script>
+
+
+</body>
+
+</html>
